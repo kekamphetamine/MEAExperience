@@ -1,12 +1,12 @@
 """
 Author(s): Paul Chung
-Last Updated: Mar 22, 2025
+Last Updated: Mar 23, 2025
 """
 
 from multiprocessing import Event
 
 import matplotlib.pyplot as plt
-import MEAutility as MEA
+import MEAutility as mea
 import numpy as np
 import pandas as pd
 import scipy as sp
@@ -32,8 +32,10 @@ def raster():
 
     spikes_by_cluster = np.split(adj_tdata, split_indices[1:])
 
-    xzoom = float(input("Enter the xzoom factor (in seconds): "))
-    yzoom = float(input("Enter the yzoom factor (in seconds): "))
+    x_u_zoom = float(input("Enter the x-upperbound factor (in seconds): "))
+    x_l_zoom = float(input("Enter the x-lowerbound factor (in seconds): "))
+    y_u_zoom = float(input("Enter the y-upperbound factor (cluster ID): "))
+    y_l_zoom = float(input("Enter the y-lowerbound factor (cluster ID): "))
 
     plt.eventplot(
         spikes_by_cluster,
@@ -41,17 +43,21 @@ def raster():
         lineoffsets=unique_clusters,
         colors="black",
     )
-    plt.xlim(0, xzoom)
-    plt.ylim(0, yzoom)
+    plt.xlim(x_l_zoom, x_u_zoom)
+    plt.ylim(y_l_zoom, y_u_zoom)
     plt.xlabel("Time (s)")
-    plt.ylabel("Event ID")
+    plt.ylabel("Cluster ID")
     plt.title("Raster Plot of Events")
     plt.show()
     # configuring data (config your data)
-    ipt = input(
-        "What format do you want to save the data in (audio-video, video, audio, image, gif)?"
-    ).lower()
+    #
 
+
+def configure_data(ipt):
+    """
+    Configure the data format to save in the config.yaml file.
+    Returns the input format.
+    """
     with open("config.yaml", "r") as file:
         config = yaml.safe_load(file)
 
@@ -71,5 +77,18 @@ def raster():
     print(config)
     with open("config.yaml", "w") as file:
         yaml.dump(config, file)
+    return ipt
     # config ends here
 
+
+raster()
+
+ipt = input(
+    "What format do you want to save the data in (audio-video, video, audio, image, gif)?"
+).lower()
+configure_data(ipt)
+
+# assuming 120 electrodes
+#
+
+stage = mea.add_mea()
